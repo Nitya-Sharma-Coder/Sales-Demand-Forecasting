@@ -5,10 +5,9 @@ import numpy as np
 import joblib
 from pathlib import Path
 from datetime import datetime
+from huggingface_hub import hf_hub_download
 
-# =====================================
 # 1. PAGE CONFIGURATION
-# =====================================
 
 st.set_page_config(
     page_title="Sales Demand Forecasting",
@@ -20,9 +19,8 @@ BASE_DIR = Path(__file__).resolve().parent
 MODEL_DIR = BASE_DIR / "model"
 
 
-# =====================================
+
 # 2. LOAD STORE DATA
-# =====================================
 
 @st.cache_data
 def load_store_data():
@@ -39,17 +37,18 @@ def load_store_data():
 
     return store_df
 
-
-# =====================================
 # 3. LOAD MODEL
-# =====================================
+
 
 @st.cache_resource
 def load_model_and_preprocessor():
 
-    model = joblib.load(
-        MODEL_DIR / "random_forest.pkl"
+    model_path = hf_hub_download(
+        repo_id="NityaSharma26/sales-demand-forecasting",
+        filename="random_forest.pkl"
     )
+
+    model = joblib.load(model_path)
 
     preprocessor = joblib.load(
         MODEL_DIR / "preprocessor.pkl"
@@ -65,10 +64,8 @@ except Exception as error:
     st.error(f"Could not load store data: {error}")
     st.stop()
 
-
-# =====================================
 # 4. SESSION STATE
-# =====================================
+
 
 if "prediction_history" not in st.session_state:
     st.session_state.prediction_history = []
@@ -76,10 +73,7 @@ if "prediction_history" not in st.session_state:
 if "latest_prediction" not in st.session_state:
     st.session_state.latest_prediction = None
 
-
-# =====================================
 # 5. HELPER FUNCTIONS
-# =====================================
 
 def get_state_holiday_name(value):
 
@@ -185,10 +179,7 @@ def build_prediction_input(
 
     return input_df
 
-
-# =====================================
 # 6. PREDICTION FUNCTION
-# =====================================
 
 def make_sales_prediction(
     store_id,
@@ -231,9 +222,7 @@ def make_sales_prediction(
     return max(0.0, float(prediction))
 
 
-# =====================================
 # 7. MAIN PAGE HEADER
-# =====================================
 
 st.title("💰 Sales Demand Forecasting")
 
@@ -244,9 +233,7 @@ st.write(
 
 st.divider()
 
-# =====================================
 # 9. SALES PREDICTION INPUTS
-# =====================================
 
 st.header("📊 Sales Prediction")
 
@@ -295,10 +282,7 @@ with col2:
 
 st.divider()
 
-
-# =====================================
 # 10. PREDICT SALES
-# =====================================
 
 if st.button("🔮 Predict Sales", type="primary"):
 
@@ -424,9 +408,7 @@ if st.session_state.latest_prediction is not None:
         )
 
 
-# =====================================
 # 12. PREDICTION REPORTS
-# =====================================
 
 st.divider()
 
@@ -477,7 +459,3 @@ else:
         "No prediction reports available yet. "
         "Make a prediction to generate your report."
     )
-
-
-
-
